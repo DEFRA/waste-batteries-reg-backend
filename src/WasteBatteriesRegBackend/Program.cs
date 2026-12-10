@@ -6,10 +6,12 @@ using WasteBatteriesRegBackend.Example;
 using WasteBatteriesRegBackend.ExampleData;
 using WasteBatteriesRegBackend.OpenApi;
 using WasteBatteriesRegBackend.Utils;
+using WasteBatteriesRegBackend.Utils.Correlation;
 using WasteBatteriesRegBackend.Utils.Health;
 using WasteBatteriesRegBackend.Utils.Http;
 using WasteBatteriesRegBackend.Utils.Logging;
 using WasteBatteriesRegBackend.Utils.Mongo;
+using WasteBatteriesRegBackend.Utils.Time;
 
 var app = BuildApp(args);
 await app.RunAsync();
@@ -34,6 +36,14 @@ static WebApplication BuildApp(string[] args)
 static void ConfigureHost(WebApplicationBuilder builder)
 {
     HostingActivity.Listen();
+    // Optional machine-local settings. launchSettings sets LOCAL_CONFIG. Tests do not, so they
+    // keep the committed Development settings.
+    var localConfig = Environment.GetEnvironmentVariable("LOCAL_CONFIG");
+    if (!string.IsNullOrWhiteSpace(localConfig))
+    {
+        builder.Configuration.AddJsonFile(localConfig, optional: true, reloadOnChange: true);
+    }
+
     builder.Host.UseSerilog(CdpLogging.Configuration);
 }
 
@@ -57,11 +67,13 @@ static void ConfigureServices(WebApplicationBuilder builder)
     });
     services.AddValidation();
     services.AddHttpContextAccessor();
+    services.AddCorrelationId();
 
     services.AddAuthenticationAuthorization(configuration);
     services.AddHeaderPropagationFromConfiguration(configuration);
     services.AddProxyHttpClients();
     services.AddMongo(configuration);
+    services.AddTimeProvider();
     services.AddHealth();
     services.AddApiOpenApi();
 
@@ -72,6 +84,9 @@ static void ConfigureServices(WebApplicationBuilder builder)
 [ExcludeFromCodeCoverage]
 static void ConfigureMiddleware(WebApplication app)
 {
+    // Before request logging and header propagation. A missing trace header is filled in once,
+    // then logs and outgoing calls share that id.
+    app.UseCorrelationId();
     // Outside the exception handler, so the request log has the status the handler wrote.
     // Inside it, every handled exception (including a validation 400) is logged as an error 500.
     app.UseSerilogRequestLogging();
@@ -84,6 +99,7 @@ static void ConfigureMiddleware(WebApplication app)
     // as problem details. Check that /health, Swagger UI, and the JWT challenge still
     // return their own responses, because status-code pages only fill an empty body.
     app.UseHeaderPropagation();
+    app.UseSwaggerUi();
     app.UseAuthentication();
     app.UseAuthorization();
 }
