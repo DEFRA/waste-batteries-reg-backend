@@ -2,8 +2,6 @@ using Serilog;
 using System.Diagnostics.CodeAnalysis;
 using WasteBatteriesRegBackend.Authentication;
 using WasteBatteriesRegBackend.Endpoints;
-using WasteBatteriesRegBackend.Example;
-using WasteBatteriesRegBackend.ExampleData;
 using WasteBatteriesRegBackend.OpenApi;
 using WasteBatteriesRegBackend.Utils;
 using WasteBatteriesRegBackend.Utils.Correlation;
@@ -76,9 +74,6 @@ static void ConfigureServices(WebApplicationBuilder builder)
     services.AddTimeProvider();
     services.AddHealth();
     services.AddApiOpenApi();
-
-    services.AddExampleServices();
-    services.AddExampleDataServices();
 }
 
 [ExcludeFromCodeCoverage]

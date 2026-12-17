@@ -28,32 +28,14 @@ internal static partial class LoggerExtensions
         string validationErrors);
 
     [LoggerMessage(
-        EventId = 2000,
-        Level = LogLevel.Information,
-        Message = "Searching for {Name}, found {Found}")]
-    public static partial void SearchingForExample(
-        this ILogger logger,
-        string name,
-        bool found);
-
-    [LoggerMessage(
-        EventId = 2001,
-        Level = LogLevel.Information,
-        Message = "Searching for {ExampleId}, found {Found}")]
-    public static partial void SearchingForExampleData(
-        this ILogger logger,
-        string exampleId,
-        bool found);
-
-    [LoggerMessage(
-        EventId = 2002,
+        EventId = 4,
         Level = LogLevel.Debug,
         Message = "Creating proxy http client")]
     public static partial void CreatingProxyHttpClient(
         this ILogger logger);
 
     [LoggerMessage(
-        EventId = 2003,
+        EventId = 5,
         Level = LogLevel.Warning,
         Message = "HTTP_PROXY is NOT set, proxy client will be disabled")]
     public static partial void ProxyNotConfigured(

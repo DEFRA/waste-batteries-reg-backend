@@ -1,6 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using WasteBatteriesRegBackend.Example.Endpoints;
-using WasteBatteriesRegBackend.ExampleData.Endpoints;
 
 namespace WasteBatteriesRegBackend.Endpoints;
 
@@ -9,10 +7,8 @@ public static class EndpointRouteBuilderExtensions
 {
     public static IEndpointRouteBuilder MapApiEndpoints(this IEndpointRouteBuilder app)
     {
-        // TEMPORARY: Remove before deploying
-        app.MapExampleEndpoints().RequireAuthorization();
-        app.MapExampleDataEndpoints().RequireAuthorization();
-
+        // Registration endpoints are added here. Submit and obligations register
+        // their feature groups from this same method.
         return app;
     }
 }
