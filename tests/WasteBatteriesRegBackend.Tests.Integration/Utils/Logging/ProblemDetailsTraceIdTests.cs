@@ -1,14 +1,10 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using NSubstitute;
 using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using WasteBatteriesRegBackend.Example.Repositories;
 using WasteBatteriesRegBackend.Tests.Integration.Utils;
 
 namespace WasteBatteriesRegBackend.Tests.Integration.Utils.Logging;
@@ -56,7 +52,7 @@ public partial class ProblemDetailsTraceIdTests
     private static async Task<string> PostBadRequest(HttpClient client, CancellationToken cancellationToken)
     {
         using var response = await client.PostAsync(
-            "/db-demo",
+            ProbeEndpoints.BindPath,
             new StringContent("""{"counter":"not-a-number"}""", Encoding.UTF8, "application/json"),
             cancellationToken);
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -79,11 +75,7 @@ public partial class ProblemDetailsTraceIdTests
             builder.UseSetting("Jwt:MetadataAddress", "https://idp.test/.well-known/openid-configuration");
             builder.UseSetting("Jwt:Audience", "test-audience");
             builder.ConfigureTestAuthentication();
-            builder.ConfigureServices(services =>
-            {
-                services.RemoveAll<IExampleRepository>();
-                services.AddSingleton(Substitute.For<IExampleRepository>());
-            });
+            builder.ConfigureServices(ProbeEndpoints.Add);
         }
     }
 }
